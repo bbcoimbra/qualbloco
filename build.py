@@ -1,0 +1,136 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pdfplumber"]
+# ///
+"""Build a searchable HTML table from the "Lista de Blocos" PDF.
+
+Usage:
+    uv run --no-project --with pdfplumber python -I build.py <pdf> <out_dir>
+
+The script writes three files to <out_dir>:
+    lista-de-blocos-do-20261126.html   standalone page with a search field
+    data/lista-de-blocos-2027.csv      the same rows as CSV (UTF-8)
+    data/lista-de-blocos-2027.json     the same rows as JSON
+
+The script stops with an error if the PDF layout is not the expected one.
+"""
+
+import csv
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+
+import pdfplumber
+
+HEADER = [
+    "nº",
+    "Subprefeitura",
+    "ID 2027",
+    "Bloco",
+    "Data desfile",
+    "Trajeto",
+    "Horário Início\nConcentração",
+    "Horário Início\nDesfile",
+    "Horário Término Desfile",
+]
+
+# The source writes the same period with two capitalizations.
+PERIODS = {
+    "pré carnaval": "Pré Carnaval",
+    "período carnaval": "Período Carnaval",
+    "pós carnaval": "Pós Carnaval",
+}
+
+OUT_COLS = [
+    "nº",
+    "Subprefeitura",
+    "ID 2027",
+    "Bloco",
+    "Data desfile",
+    "Período",
+    "Trajeto",
+    "Horário Início Concentração",
+    "Horário Início Desfile",
+    "Horário Término Desfile",
+]
+
+
+def clean(cell: str) -> str:
+    # Keep a hyphen at a line end ("LEMBRO-\nstereobloco"), join other breaks with a space.
+    cell = re.sub(r"(?<=\S-)\n", "", cell)
+    return re.sub(r"\s+", " ", cell).strip()
+
+
+def extract(pdf_path: Path) -> tuple[list[list[str]], int, int]:
+    rows: list[list[str]] = []
+    recased = 0
+    with pdfplumber.open(pdf_path) as pdf:
+        pages = len(pdf.pages)
+        for page_no, page in enumerate(pdf.pages, 1):
+            tables = page.extract_tables()
+            if len(tables) != 1:
+                sys.exit(f"page {page_no}: expected 1 table, found {len(tables)}")
+            for raw in tables[0]:
+                if raw == HEADER:
+                    continue
+                if len(raw) != 9 or any(c is None or not c.strip() for c in raw):
+                    sys.exit(f"page {page_no}: unexpected row {raw!r}")
+                c = [clean(x) for x in raw]
+                m = re.fullmatch(r"(\d{2}/\d{2}/\d{4}) (.+)", c[4])
+                if not m or m.group(2).lower() not in PERIODS:
+                    sys.exit(f"page {page_no}: unexpected date cell {c[4]!r}")
+                period = PERIODS[m.group(2).lower()]
+                recased += period != m.group(2)
+                for t in c[6:9]:
+                    if not re.fullmatch(r"\d{2}:\d{2}", t):
+                        sys.exit(f"page {page_no}: unexpected time {t!r}")
+                rows.append([c[0], c[1], c[2], c[3], m.group(1), period, c[5], c[6], c[7], c[8]])
+
+    numbers = [int(r[0]) for r in rows]
+    if numbers != list(range(1, len(rows) + 1)):
+        sys.exit("the nº column is not continuous from 1")
+    ids = [r[2] for r in rows]
+    if len(set(ids)) != len(ids):
+        sys.exit("the ID 2027 column has duplicates")
+    return rows, pages, recased
+
+
+def main() -> None:
+    pdf_path, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
+    rows, pages, recased = extract(pdf_path)
+
+    data_dir = out_dir / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    with open(data_dir / "lista-de-blocos-2027.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(OUT_COLS)
+        w.writerows(rows)
+    with open(data_dir / "lista-de-blocos-2027.json", "w", encoding="utf-8") as f:
+        json.dump([dict(zip(OUT_COLS, r)) for r in rows], f, ensure_ascii=False, indent=1)
+
+    dates = sorted({r[4] for r in rows}, key=lambda d: dt.datetime.strptime(d, "%d/%m/%Y"))
+    meta = {
+        "rows": len(rows),
+        "pages": pages,
+        "subs": len({r[1] for r in rows}),
+        "dates": len(dates),
+        "first": dates[0],
+        "last": dates[-1],
+        "recased": recased,
+    }
+    # "<" is escaped so that the JSON cannot close the script element.
+    payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    html = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")
+    html = html.replace("__DATA__", payload)
+    for k, v in meta.items():
+        html = html.replace(f"__{k.upper()}__", str(v))
+    if re.search(r"__[A-Z]+__", html):
+        sys.exit("template has an unfilled placeholder")
+    (out_dir / "lista-de-blocos-do-20261126.html").write_text(html, encoding="utf-8")
+    print(json.dumps(meta, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

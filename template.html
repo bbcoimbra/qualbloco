@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de Blocos 2027 · São Paulo (DO 26/11/2026)</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1c1b1a; --muted: #6b6864; --line: #e4e1dc; --head: #f5f3ef;
+  --hover: #faf8f4; --accent: #b4410f; --mark: #fde68a; --chip: #f0ede7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161514; --fg: #e9e6e1; --muted: #9c978f; --line: #2d2b28; --head: #1f1d1b;
+    --hover: #1c1a18; --accent: #f08a4b; --mark: #7a5a12; --chip: #262421;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+header { padding: 22px 24px 10px; }
+h1 { font-size: 21px; line-height: 1.25; margin: 0 0 4px; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0; }
+.stats { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.stats span { background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; }
+.stats b { font-variant-numeric: tabular-nums; }
+
+.controls {
+  position: sticky; top: 0; z-index: 3; background: var(--bg);
+  padding: 10px 24px; border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.controls input[type=search] {
+  flex: 1 1 340px; min-width: 0; font: inherit; font-size: 16px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.controls input[type=search]:focus, .controls select:focus, .controls button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.controls select, .controls button.reset {
+  font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--fg); max-width: 100%;
+}
+.controls button.reset { cursor: pointer; }
+.count { margin-left: auto; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.count b { color: var(--fg); }
+.hint { flex-basis: 100%; color: var(--muted); font-size: 12px; margin: 0; }
+kbd { font: 11px/1 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; }
+
+.wrap { padding: 0 24px 8px; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+col.c-n { width: 46px; } col.c-sub { width: 128px; } col.c-id { width: 60px; }
+col.c-bloco { width: 19%; } col.c-date { width: 104px; } col.c-per { width: 104px; }
+col.c-time { width: 112px; }
+thead th {
+  position: sticky; top: var(--controls-h, 60px); z-index: 2;
+  background: var(--head); border-bottom: 1px solid var(--line);
+  text-align: left; vertical-align: bottom; padding: 0; font-weight: 600; font-size: 12.5px;
+}
+thead th button {
+  all: unset; display: block; width: 100%; box-sizing: border-box; padding: 8px 8px; cursor: pointer;
+}
+thead th button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+thead th button::after { content: ""; color: var(--accent); margin-left: 4px; }
+thead th[aria-sort=ascending] button::after { content: "▲"; font-size: 9px; }
+thead th[aria-sort=descending] button::after { content: "▼"; font-size: 9px; }
+tbody td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+tbody tr:hover td { background: var(--hover); }
+td.num, td.time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num { color: var(--muted); }
+td.bloco { font-weight: 600; }
+td.date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.date small { display: block; color: var(--muted); font-size: 12px; }
+td.per small { color: var(--muted); }
+mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1px; }
+.empty { padding: 28px 8px; color: var(--muted); text-align: center; }
+
+footer { padding: 14px 24px 30px; color: var(--muted); font-size: 12.5px; }
+footer p { margin: 4px 0; max-width: 900px; }
+footer ul { margin: 4px 0; padding-left: 20px; }
+
+@media (max-width: 1000px) {
+  .wrap { overflow-x: auto; }
+  table { min-width: 1280px; }
+  thead th { top: 0; }
+  header, .controls, .wrap, footer { padding-left: 12px; padding-right: 12px; }
+}
+/* Phones: each row is a card, with the column title above each value. */
+@media (max-width: 700px) {
+  .wrap { overflow-x: visible; }
+  table, tbody, tr, td { display: block; }
+  table { min-width: 0; }
+  thead, colgroup { display: none; }
+  .controls select { flex: 1 1 40%; }
+  tbody tr {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+  }
+  tbody td { border: 0; padding: 0; }
+  tbody tr:hover td { background: none; }
+  tbody td::before { content: attr(data-label); display: block; white-space: normal; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .desk { display: none; }
+  td.k3 { order: 0; grid-column: 1 / -1; font-size: 16px; }
+  td.k3::before { display: none; }
+  td.k4 { order: 1; } td.k5 { order: 2; } td.k1 { order: 3; }
+  td.k6 { order: 4; grid-column: 1 / -1; }
+  td.k7 { order: 5; } td.k8 { order: 6; } td.k9 { order: 7; }
+  td.k0 { order: 8; } td.k2 { order: 9; }
+}
+@media print {
+  .controls { position: static; }
+  .controls input, .controls select, .controls button, .hint { display: none; }
+  thead th { position: static; }
+  thead th button::after { content: "" !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lista de Blocos · Carnaval de Rua 2027 · São Paulo</h1>
+  <p class="sub">Source: <i>Publicação DO 26/11/2026 – Lista de Blocos</i> (PDF, __PAGES__ pages).</p>
+  <div class="stats">
+    <span><b>__ROWS__</b> blocos</span>
+    <span><b>__SUBS__</b> subprefeituras</span>
+    <span><b>__DATES__</b> parade dates, __FIRST__ to __LAST__</span>
+  </div>
+</header>
+
+<div class="controls" id="controls">
+  <input type="search" id="q" placeholder="Search bloco, street, subprefeitura, date, ID…" aria-label="Search all columns" autocomplete="off" spellcheck="false">
+  <select id="f-sub" aria-label="Filter by subprefeitura"><option value="">All subprefeituras</option></select>
+  <select id="f-date" aria-label="Filter by date"><option value="">All dates</option></select>
+  <button type="button" class="reset" id="reset">Reset</button>
+  <span class="count" id="count" aria-live="polite"></span>
+  <p class="hint">Case and accents do not matter. All words must match. Use quotes for a phrase: <code>"largo do arouche"</code>. <span class="desk">Click a column title to sort. Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</span></p>
+</div>
+
+<div class="wrap">
+  <table>
+    <colgroup>
+      <col class="c-n"><col class="c-sub"><col class="c-id"><col class="c-bloco"><col class="c-date">
+      <col class="c-per"><col class="c-route"><col class="c-time"><col class="c-time"><col class="c-time">
+    </colgroup>
+    <thead><tr id="head"></tr></thead>
+    <tbody id="body"></tbody>
+  </table>
+  <div class="empty" id="empty" hidden>No bloco matches the search and the filters.</div>
+</div>
+
+<footer>
+  <p>Extracted from the PDF table on 2026-11-26. The table has the same rows and values as the PDF, with these changes for readability:</p>
+  <ul>
+    <li>Line breaks inside a cell are joined.</li>
+    <li>The column “Data desfile” is split into the date and the “Período”.</li>
+    <li>The period text “Período carnaval” and “Pré carnaval” is written as “Período Carnaval” and “Pré Carnaval” (__RECASED__ rows).</li>
+    <li>The weekday under each date is calculated from the date.</li>
+  </ul>
+</footer>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  "use strict";
+  // Row layout: [nº, subprefeitura, id, bloco, date dd/mm/yyyy, period, trajeto, concentração, início, término]
+  var COLS = [
+    { label: "nº", cls: "num", key: "num" },
+    { label: "Subprefeitura", cls: "sub", key: "text" },
+    { label: "ID 2027", cls: "num", key: "num" },
+    { label: "Bloco", cls: "bloco", key: "text" },
+    { label: "Data desfile", cls: "date", key: "date" },
+    { label: "Período", cls: "per", key: "period" },
+    { label: "Trajeto", cls: "route", key: "text" },
+    { label: "Horário Início Concentração", short: "Concentração", cls: "time", key: "text" },
+    { label: "Horário Início Desfile", short: "Início desfile", cls: "time", key: "text" },
+    { label: "Horário Término Desfile", short: "Término desfile", cls: "time", key: "text" }
+  ];
+  var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var PERIOD_ORDER = { "Pré Carnaval": 0, "Período Carnaval": 1, "Pós Carnaval": 2 };
+  var collator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+
+  function fold(s) {
+    return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  }
+
+  // Folds a string and keeps, for each folded char, the index of its source char.
+  function foldWithMap(s) {
+    var out = "", map = [];
+    for (var i = 0; i < s.length;) {
+      var ch = String.fromCodePoint(s.codePointAt(i));
+      var f = fold(ch);
+      for (var k = 0; k < f.length; k++) map.push(i);
+      out += f;
+      i += ch.length;
+    }
+    map.push(s.length);
+    return { text: out, map: map };
+  }
+
+  var rows = JSON.parse(document.getElementById("data").textContent).map(function (c) {
+    var p = c[4].split("/");
+    var iso = p[2] + "-" + p[1] + "-" + p[0];
+    var wd = WEEKDAYS[new Date(Date.UTC(+p[2], +p[1] - 1, +p[0])).getUTCDay()];
+    return {
+      c: c, iso: iso, wd: wd,
+      hay: fold(c.concat([wd]).join("\n"))
+    };
+  });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var q = $("q"), fSub = $("f-sub"), fDate = $("f-date");
+  var body = $("body"), head = $("head"), count = $("count"), empty = $("empty");
+  var sortCol = 0, sortDir = 1;
+
+  function countBy(fn) {
+    var m = new Map();
+    rows.forEach(function (r) { var k = fn(r); m.set(k, (m.get(k) || 0) + 1); });
+    return m;
+  }
+  function addOptions(sel, entries, labelFn) {
+    entries.forEach(function (e) {
+      var o = document.createElement("option");
+      o.value = e[0];
+      o.textContent = labelFn(e[0]) + " (" + e[1] + ")";
+      sel.appendChild(o);
+    });
+  }
+  addOptions(fSub, Array.from(countBy(function (r) { return r.c[1]; })).sort(function (a, b) { return collator.compare(a[0], b[0]); }),
+    function (k) { return k; });
+  // Date options are grouped under the period of the date (one period per date in the source).
+  var dateRow = {};
+  rows.forEach(function (r) { if (!dateRow[r.c[4]]) dateRow[r.c[4]] = r; });
+  var groups = {};
+  Array.from(countBy(function (r) { return r.c[4]; }))
+    .sort(function (a, b) { return dateRow[a[0]].iso < dateRow[b[0]].iso ? -1 : 1; })
+    .forEach(function (e) {
+      var per = dateRow[e[0]].c[5];
+      if (!groups[per]) {
+        groups[per] = document.createElement("optgroup");
+        groups[per].label = per;
+        fDate.appendChild(groups[per]);
+      }
+      addOptions(groups[per], [e], function (k) { return dateRow[k].wd + " " + k; });
+    });
+
+  COLS.forEach(function (col, i) {
+    var th = document.createElement("th");
+    th.scope = "col";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = col.label;
+    b.addEventListener("click", function () {
+      if (sortCol === i) sortDir = -sortDir; else { sortCol = i; sortDir = 1; }
+      render();
+    });
+    th.appendChild(b);
+    head.appendChild(th);
+  });
+
+  function parseTerms(s) {
+    var terms = [], re = /"([^"]*)"|(\S+)/g, m;
+    while ((m = re.exec(s))) {
+      var t = fold((m[1] !== undefined ? m[1] : m[2]).replace(/\s+/g, " ").trim());
+      if (t) terms.push(t);
+    }
+    return terms;
+  }
+
+  function sortKey(r, i) {
+    var k = COLS[i].key, v = r.c[i];
+    if (k === "num") return +v;
+    if (k === "date") return r.iso + " " + r.c[7];
+    if (k === "period") return PERIOD_ORDER[v];
+    return v;
+  }
+  function compare(a, b) {
+    var ka = sortKey(a, sortCol), kb = sortKey(b, sortCol), d;
+    if (typeof ka === "number") d = ka - kb;
+    else if (COLS[sortCol].key === "text") d = collator.compare(ka, kb);
+    else d = ka < kb ? -1 : ka > kb ? 1 : 0;
+    return d * sortDir || (+a.c[0] - +b.c[0]);
+  }
+
+  // Returns a fragment with each match of the terms wrapped in <mark>.
+  function highlight(text, terms) {
+    var frag = document.createDocumentFragment();
+    if (!terms.length) { frag.appendChild(document.createTextNode(text)); return frag; }
+    var f = foldWithMap(text), ranges = [];
+    terms.forEach(function (t) {
+      var from = 0, at;
+      while ((at = f.text.indexOf(t, from)) !== -1) {
+        var end = at + t.length;
+        while (end < f.text.length && f.map[end] === f.map[end - 1]) end++;
+        ranges.push([f.map[at], f.map[end]]);
+        from = at + 1;
+      }
+    });
+    if (!ranges.length) { frag.appendChild(document.createTextNode(text)); return frag; }
+    ranges.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = [ranges[0]];
+    for (var i = 1; i < ranges.length; i++) {
+      var last = merged[merged.length - 1];
+      if (ranges[i][0] <= last[1]) last[1] = Math.max(last[1], ranges[i][1]);
+      else merged.push(ranges[i]);
+    }
+    var pos = 0;
+    merged.forEach(function (r) {
+      if (r[0] > pos) frag.appendChild(document.createTextNode(text.slice(pos, r[0])));
+      var m = document.createElement("mark");
+      m.textContent = text.slice(r[0], r[1]);
+      frag.appendChild(m);
+      pos = r[1];
+    });
+    if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+    return frag;
+  }
+
+  function rowElement(r, terms) {
+    var tr = document.createElement("tr");
+    r.c.forEach(function (v, i) {
+      var td = document.createElement("td");
+      td.className = COLS[i].cls + " k" + i;
+      td.setAttribute("data-label", COLS[i].short || COLS[i].label);
+      td.appendChild(highlight(v, terms));
+      if (i === 4) {
+        var s = document.createElement("small");
+        s.appendChild(highlight(r.wd, terms));
+        td.appendChild(s);
+      }
+      tr.appendChild(td);
+    });
+    return tr;
+  }
+
+  function saveState() {
+    var p = new URLSearchParams();
+    if (q.value) p.set("q", q.value);
+    if (fSub.value) p.set("sub", fSub.value);
+    if (fDate.value) p.set("date", fDate.value);
+    var h = p.toString();
+    try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) { /* file:// can refuse */ }
+  }
+  function loadState() {
+    var p = new URLSearchParams(location.hash.slice(1));
+    q.value = p.get("q") || "";
+    [[fSub, "sub"], [fDate, "date"]].forEach(function (x) {
+      var v = p.get(x[1]) || "";
+      x[0].value = Array.from(x[0].options).some(function (o) { return o.value === v; }) ? v : "";
+    });
+  }
+
+  function render() {
+    var terms = parseTerms(q.value), sub = fSub.value, date = fDate.value;
+    var shown = rows.filter(function (r) {
+      return (!sub || r.c[1] === sub) && (!date || r.c[4] === date) &&
+        terms.every(function (t) { return r.hay.indexOf(t) !== -1; });
+    });
+    shown.sort(compare);
+    var frag = document.createDocumentFragment();
+    shown.forEach(function (r) { frag.appendChild(rowElement(r, terms)); });
+    body.replaceChildren(frag);
+    Array.from(head.children).forEach(function (th, i) {
+      if (i === sortCol) th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    });
+    count.innerHTML = "";
+    var b = document.createElement("b");
+    b.textContent = shown.length;
+    count.appendChild(b);
+    count.appendChild(document.createTextNode(" of " + rows.length + " blocos"));
+    empty.hidden = shown.length > 0;
+    saveState();
+  }
+
+  var timer;
+  q.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(render, 80); });
+  [fSub, fDate].forEach(function (s) { s.addEventListener("change", render); });
+  $("reset").addEventListener("click", function () {
+    q.value = ""; fSub.value = ""; fDate.value = ""; sortCol = 0; sortDir = 1;
+    render(); q.focus();
+  });
+  document.addEventListener("keydown", function (e) {
+    var typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if (e.key === "/" && !typing) { e.preventDefault(); q.focus(); q.select(); }
+    else if (e.key === "Escape" && document.activeElement === q) { q.value = ""; render(); }
+  });
+  window.addEventListener("hashchange", function () { loadState(); render(); });
+
+  var controls = $("controls");
+  function setControlsHeight() {
+    document.documentElement.style.setProperty("--controls-h", controls.offsetHeight + "px");
+  }
+  if (window.ResizeObserver) new ResizeObserver(setControlsHeight).observe(controls);
+  setControlsHeight();
+
+  loadState();
+  render();
+})();
+</script>
+</body>
+</html>
