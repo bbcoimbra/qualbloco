@@ -1,4 +1,4 @@
-# blocos-carnaval-2027
+# qualbloco
 
 A searchable table of the São Paulo street-carnival blocos for 2027, published with GitHub Pages at <https://qualbloco.com.br/>.
 The source is the PDF `Publicação DO 26112026 - Lista_de_Blocos.pdf` (31 pages, 780 blocos).
@@ -36,7 +36,7 @@ Run the `gh` commands in this folder. `gh` fills `{owner}` and `{repo}` from the
 1. Create the public repository on GitHub and add it as the `origin` remote. Do not push yet:
 
    ```sh
-   gh repo create blocos-carnaval-2027 --public --source=. --remote=origin
+   gh repo create qualbloco --public --source=. --remote=origin
    ```
 
 2. Set the Pages source to GitHub Actions:
@@ -53,7 +53,9 @@ Run the `gh` commands in this folder. `gh` fills `{owner}` and `{repo}` from the
    git push -u origin main
    ```
 
-   The site is now at `https://<user>.github.io/blocos-carnaval-2027/`. If the first run fails because Pages was not on, do step 2 and then run `gh workflow run pages.yml`.
+   The site is now at `https://bbcoimbra.github.io/qualbloco/`. If the first run fails because Pages was not on, do step 2 and then run `gh workflow run pages.yml`.
+
+   The workflow runs only when a push changes `docs/` or the workflow. The first push of a new repository can start no run, because GitHub compares the branch with itself. In that case, start the workflow by hand: `gh workflow run pages.yml`.
 
 ## Custom domain: qualbloco.com.br
 
@@ -63,7 +65,7 @@ Do these steps in this sequence. Domain verification comes first, so that no oth
 
    | Name | Type | Value |
    |---|---|---|
-   | `_github-pages-challenge-<user>.qualbloco.com.br` | TXT | the code that GitHub shows |
+   | `_github-pages-challenge-bbcoimbra.qualbloco.com.br` | TXT | the code that GitHub shows |
 
    Add the record at the DNS provider of the domain (for a `.com.br` domain, this is usually Registro.br). Then click "Verify".
 
@@ -79,7 +81,7 @@ Do these steps in this sequence. Domain verification comes first, so that no oth
    | `qualbloco.com.br` | AAAA | `2606:50c0:8001::153` |
    | `qualbloco.com.br` | AAAA | `2606:50c0:8002::153` |
    | `qualbloco.com.br` | AAAA | `2606:50c0:8003::153` |
-   | `www.qualbloco.com.br` | CNAME | `<user>.github.io` |
+   | `www.qualbloco.com.br` | CNAME | `bbcoimbra.github.io` |
 
    Remove other A, AAAA, or CNAME records for these names, for example a parking page of the registrar.
 
