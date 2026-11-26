@@ -36,8 +36,13 @@ SITE_URL = "https://qualbloco.com.br/"
 # The PDF copy in data/ keeps the original file name for the download.
 PDF_NAME = "Publicação DO 26112026 - Lista_de_Blocos.pdf"
 
-# Google Analytics 4 measurement ID, for example "G-ABC123XYZ9".
-# Empty: the page has no analytics code.
+# Google Tag Manager container ID, for example "GTM-ABC1234". The container GTM-TR7WG2WC sends
+# data to the GA4 stream G-NRJYRWE0F5. Use GTM_CONTAINER_ID or GA_MEASUREMENT_ID, not both.
+# Empty: the page has no Tag Manager code.
+GTM_CONTAINER_ID = "GTM-TR7WG2WC"
+
+# Google Analytics 4 measurement ID, for example "G-ABC123XYZ9", for GA4 without Tag Manager.
+# Empty: the page has no direct GA4 code.
 GA_MEASUREMENT_ID = ""
 
 # Google AdSense publisher ID: "ca-pub-" and 16 digits.
@@ -145,6 +150,10 @@ def extract(pdf_path: Path) -> tuple[list[list[str]], int, int]:
 
 
 def check_google_ids() -> None:
+    if GTM_CONTAINER_ID and not re.fullmatch(r"GTM-[A-Z0-9]{4,}", GTM_CONTAINER_ID):
+        sys.exit(f"GTM_CONTAINER_ID {GTM_CONTAINER_ID!r} is not a Tag Manager ID (GTM-...)")
+    if GTM_CONTAINER_ID and GA_MEASUREMENT_ID:
+        sys.exit("set GTM_CONTAINER_ID or GA_MEASUREMENT_ID, not both: each visit would count two times")
     if GA_MEASUREMENT_ID and not re.fullmatch(r"G-[A-Z0-9]{4,}", GA_MEASUREMENT_ID):
         sys.exit(f"GA_MEASUREMENT_ID {GA_MEASUREMENT_ID!r} is not a GA4 ID (G-...)")
     if ADSENSE_CLIENT and not re.fullmatch(r"ca-pub-\d{16}", ADSENSE_CLIENT):
@@ -168,10 +177,11 @@ def render_privacy(out_dir: Path) -> None:
     html = (Path(__file__).parent / "privacy-template.html").read_text(encoding="utf-8")
     html = apply_blocks(html, {
         "operator": bool(OPERATOR_NAME),
-        "no-third-party": not (GA_MEASUREMENT_ID or ADSENSE_CLIENT),
-        "analytics": bool(GA_MEASUREMENT_ID),
+        "no-third-party": not (GTM_CONTAINER_ID or GA_MEASUREMENT_ID or ADSENSE_CLIENT),
+        "analytics": bool(GTM_CONTAINER_ID or GA_MEASUREMENT_ID),
+        "gtm": bool(GTM_CONTAINER_ID),
         "adsense": bool(ADSENSE_CLIENT),
-        "google": bool(GA_MEASUREMENT_ID or ADSENSE_CLIENT),
+        "google": bool(GTM_CONTAINER_ID or GA_MEASUREMENT_ID or ADSENSE_CLIENT),
     })
     values = {
         "__SITE_URL__": SITE_URL,
@@ -232,11 +242,13 @@ def main() -> None:
     payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")
     html = apply_blocks(html, {
+        "gtm": bool(GTM_CONTAINER_ID),
+        "gtm-noscript": bool(GTM_CONTAINER_ID),
         "analytics": bool(GA_MEASUREMENT_ID),
         "adsense": bool(ADSENSE_CLIENT),
         "ad-footer": bool(ADSENSE_FOOTER_SLOT),
     })
-    html = html.replace("__GA_ID__", GA_MEASUREMENT_ID).replace("__ADSENSE_CLIENT__", ADSENSE_CLIENT)
+    html = html.replace("__GTM_ID__", GTM_CONTAINER_ID).replace("__GA_ID__", GA_MEASUREMENT_ID).replace("__ADSENSE_CLIENT__", ADSENSE_CLIENT)
     html = html.replace("__ADSENSE_SLOT__", ADSENSE_FOOTER_SLOT)
     html = html.replace("__DATA__", payload)
     html = html.replace("__SITE_URL__", SITE_URL).replace("__PDF_NAME__", escape(PDF_NAME))
