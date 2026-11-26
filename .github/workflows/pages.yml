@@ -1,5 +1,7 @@
 # Deploys the docs/ folder to GitHub Pages.
 # Set Settings > Pages > Source to "GitHub Actions" before the first run.
+# The custom domain (qualbloco.com.br) is a repository setting, not a CNAME file:
+# a workflow deployment ignores CNAME files.
 name: Deploy to GitHub Pages
 
 on:
@@ -28,20 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - id: pages
-        uses: actions/configure-pages@v6
-
-      # Link previews (WhatsApp, Telegram, social networks) need absolute URLs.
-      - name: Fill the site URL in the link-preview tags
-        env:
-          BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: |
-          sed -i "s|%SITE_URL%|${BASE_URL%/}/|g" docs/index.html
-          if grep -q '%SITE_URL%' docs/index.html; then
-            echo "::error::docs/index.html still has the %SITE_URL% placeholder"
-            exit 1
-          fi
-          grep -o '<meta property="og:\(url\|image\)" content="[^"]*"' docs/index.html
+      - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
         with:

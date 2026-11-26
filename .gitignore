@@ -1,3 +1,4 @@
 *.pdf
+!docs/data/lista-de-blocos-2027.pdf
 __pycache__/
 .DS_Store

@@ -7,18 +7,20 @@
 Usage:
     uv run --no-project --with pdfplumber python -I build.py <pdf> docs
 
-The script writes three files to <out_dir> (docs/ is the GitHub Pages site):
+The script writes four files to <out_dir> (docs/ is the GitHub Pages site):
     index.html                         standalone page with a search field
     data/lista-de-blocos-2027.csv      the same rows as CSV (UTF-8)
     data/lista-de-blocos-2027.json     the same rows as JSON
+    data/lista-de-blocos-2027.pdf      an exact copy of the source PDF
 
-The page keeps the %SITE_URL% placeholder in its link-preview tags.
-The Pages workflow replaces it with the site URL at deploy time.
+The source PDF can be the copy in docs/data/ itself.
 
 The script stops with an error if the PDF layout is not the expected one.
 """
 
 import csv
+import filecmp
+import shutil
 import datetime as dt
 import json
 import re
@@ -27,6 +29,12 @@ from html import escape
 from pathlib import Path
 
 import pdfplumber
+
+# The site URL, for the link-preview tags and the canonical link. It must end with "/".
+SITE_URL = "https://qualbloco.com.br/"
+
+# The PDF copy in data/ keeps the original file name for the download.
+PDF_NAME = "Publicação DO 26112026 - Lista_de_Blocos.pdf"
 
 HEADER = [
     "nº",
@@ -121,6 +129,11 @@ def main() -> None:
 
     data_dir = out_dir / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
+    pdf_copy = data_dir / "lista-de-blocos-2027.pdf"
+    if not (pdf_copy.exists() and pdf_copy.samefile(pdf_path)):
+        shutil.copyfile(pdf_path, pdf_copy)
+    if not filecmp.cmp(pdf_path, pdf_copy, shallow=False):
+        sys.exit(f"{pdf_copy} is not an exact copy of {pdf_path}")
     with open(data_dir / "lista-de-blocos-2027.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(OUT_COLS)
@@ -142,6 +155,7 @@ def main() -> None:
     payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")
     html = html.replace("__DATA__", payload)
+    html = html.replace("__SITE_URL__", SITE_URL).replace("__PDF_NAME__", escape(PDF_NAME))
     fixes = {}
     for number, col, old, new, _ in CORRECTIONS:
         fixes.setdefault((col, old, new), []).append(number)
@@ -153,7 +167,7 @@ def main() -> None:
     html = html.replace("__CORRECTIONS__", items)
     for k, v in meta.items():
         html = html.replace(f"__{k.upper()}__", str(v))
-    if re.search(r"__[A-Z]+__", html):
+    if re.search(r"__[A-Z][A-Z_]*__", html):
         sys.exit("template has an unfilled placeholder")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     print(json.dumps(meta, ensure_ascii=False))

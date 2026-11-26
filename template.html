@@ -7,14 +7,16 @@
 <meta name="theme-color" content="#c62a1f">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="qualbloco.com.br">
 <meta property="og:title" content="Lista de Blocos · Carnaval de Rua 2027 · São Paulo">
 <meta property="og:description" content="__ROWS__ blocos em __SUBS__ subprefeituras, de __FIRST__ a __LAST__. Busque por bloco, rua, subprefeitura ou data.">
-<meta property="og:url" content="%SITE_URL%">
-<meta property="og:image" content="%SITE_URL%og-image.jpg">
+<meta property="og:url" content="__SITE_URL__">
+<meta property="og:image" content="__SITE_URL__og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Topo da página Lista de Blocos, com a faixa vermelha, laranja e amarela e a tabela dos blocos.">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="__SITE_URL__">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c62a1f'/%3E%3Cpath d='M12 46c8-14 16 6 24-8s12-16 18-20' stroke='%23ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='17' r='5' fill='%23fff'/%3E%3Ccircle cx='47' cy='46' r='5' fill='%23ef6c00'/%3E%3Crect x='30' y='11' width='10' height='5' rx='1.5' fill='%23ffd23f' transform='rotate(25 35 13)'/%3E%3C/svg%3E">
 <title>Lista de Blocos 2027 · São Paulo (DO 26/11/2026)</title>
 <style>
@@ -52,6 +54,9 @@ h1 {
 }
 .source { margin: 0; color: #ffeede; }
 .source i { color: #fff; }
+.source a { color: #fff; text-decoration-color: rgba(255, 255, 255, .6); text-underline-offset: 2px; }
+.source a:hover { text-decoration-color: #fff; }
+.source a:focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; border-radius: 2px; }
 .stats { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .stats + .stats { margin-top: 6px; }
 .stats span {
@@ -244,7 +249,7 @@ footer a { color: var(--red-dark); font-weight: 700; }
   <div class="inner">
     <p class="kicker">Carnaval de Rua 2027 · São Paulo</p>
     <h1>Lista de Blocos</h1>
-    <p class="source">Fonte: <i>Publicação DO 26/11/2026 – Lista de Blocos</i> (PDF, __PAGES__ páginas).</p>
+    <p class="source">Fonte: <a href="data/lista-de-blocos-2027.pdf" download="__PDF_NAME__"><i>Publicação DO 26/11/2026 – Lista de Blocos</i></a> (PDF, __PAGES__ páginas).</p>
     <div class="stats">
       <span><b>__ROWS__</b> blocos</span>
       <span><b>__SUBS__</b> subprefeituras</span>
@@ -290,7 +295,7 @@ footer a { color: var(--red-dark); font-weight: 700; }
     <li>O dia da semana abaixo de cada data foi calculado a partir da data.</li>
     __CORRECTIONS__
   </ul>
-  <p>Baixar os dados: <a href="data/lista-de-blocos-2027.csv" download>CSV</a> · <a href="data/lista-de-blocos-2027.json" download>JSON</a></p>
+  <p>Baixar os dados: <a href="data/lista-de-blocos-2027.csv" download>CSV</a> · <a href="data/lista-de-blocos-2027.json" download>JSON</a> · <a href="data/lista-de-blocos-2027.pdf" download="__PDF_NAME__">PDF original</a> (Publicação DO 26/11/2026, sem mudanças)</p>
 </footer>
 
 <script type="application/json" id="data">__DATA__</script>
