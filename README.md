@@ -44,3 +44,4 @@ If the publication date changes, change the output file name in `build.py` and t
 - Line breaks inside a cell are joined. A hyphen at the end of a line stays.
 - The column "Data desfile" is split into the date and the period.
 - "Período carnaval" and "Pré carnaval" are written as "Período Carnaval" and "Pré Carnaval" (47 rows).
+- The `CORRECTIONS` list in `build.py` corrects errors in the source. Now it has one correction: rows 377 and 378 write "R. Arthur de Azevedo" two times each; the page uses "R. Artur de Azevedo", the spelling of the 14 other rows.

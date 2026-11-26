@@ -20,6 +20,7 @@ import datetime as dt
 import json
 import re
 import sys
+from html import escape
 from pathlib import Path
 
 import pdfplumber
@@ -42,6 +43,13 @@ PERIODS = {
     "período carnaval": "Período Carnaval",
     "pós carnaval": "Pós Carnaval",
 }
+
+# Source errors to correct after extraction: (nº, column index in OUT_COLS, old text, new text, count).
+# The build stops if a cell does not contain the old text the given number of times.
+CORRECTIONS = [
+    ("377", 6, "R. Arthur de Azevedo", "R. Artur de Azevedo", 2),
+    ("378", 6, "R. Arthur de Azevedo", "R. Artur de Azevedo", 2),
+]
 
 OUT_COLS = [
     "nº",
@@ -88,6 +96,13 @@ def extract(pdf_path: Path) -> tuple[list[list[str]], int, int]:
                         sys.exit(f"page {page_no}: unexpected time {t!r}")
                 rows.append([c[0], c[1], c[2], c[3], m.group(1), period, c[5], c[6], c[7], c[8]])
 
+    by_number = {r[0]: r for r in rows}
+    for number, col, old, new, n in CORRECTIONS:
+        cell = by_number[number][col]
+        if cell.count(old) != n:
+            sys.exit(f"correction for nº {number}: expected {n}x {old!r} in {cell!r}")
+        by_number[number][col] = cell.replace(old, new)
+
     numbers = [int(r[0]) for r in rows]
     if numbers != list(range(1, len(rows) + 1)):
         sys.exit("the nº column is not continuous from 1")
@@ -124,6 +139,15 @@ def main() -> None:
     payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")
     html = html.replace("__DATA__", payload)
+    fixes = {}
+    for number, col, old, new, _ in CORRECTIONS:
+        fixes.setdefault((col, old, new), []).append(number)
+    items = "".join(
+        f"<li>Corrected a source error in “{escape(OUT_COLS[col])}”, rows {' and '.join(nums)}: "
+        f"“{escape(old)}” is written as “{escape(new)}”.</li>"
+        for (col, old, new), nums in fixes.items()
+    )
+    html = html.replace("__CORRECTIONS__", items)
     for k, v in meta.items():
         html = html.replace(f"__{k.upper()}__", str(v))
     if re.search(r"__[A-Z]+__", html):
