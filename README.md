@@ -57,50 +57,6 @@ Run the `gh` commands in this folder. `gh` fills `{owner}` and `{repo}` from the
 
    The workflow runs only when a push changes `docs/` or the workflow. The first push of a new repository can start no run, because GitHub compares the branch with itself. In that case, start the workflow by hand: `gh workflow run pages.yml`.
 
-## Custom domain: qualbloco.com.br
-
-Do these steps in this sequence. Domain verification comes first, so that no other GitHub account can take the domain while the DNS records point to GitHub.
-
-1. Verify the domain for your GitHub account. Go to the account Settings > Pages > "Add a domain", and type `qualbloco.com.br`. GitHub shows a TXT record:
-
-   | Name | Type | Value |
-   |---|---|---|
-   | `_github-pages-challenge-bbcoimbra.qualbloco.com.br` | TXT | the code that GitHub shows |
-
-   Add the record at the DNS provider of the domain (for a `.com.br` domain, this is usually Registro.br). Then click "Verify".
-
-2. Add the site records at the DNS provider:
-
-   | Name | Type | Value |
-   |---|---|---|
-   | `qualbloco.com.br` | A | `185.199.108.153` |
-   | `qualbloco.com.br` | A | `185.199.109.153` |
-   | `qualbloco.com.br` | A | `185.199.110.153` |
-   | `qualbloco.com.br` | A | `185.199.111.153` |
-   | `qualbloco.com.br` | AAAA | `2606:50c0:8000::153` |
-   | `qualbloco.com.br` | AAAA | `2606:50c0:8001::153` |
-   | `qualbloco.com.br` | AAAA | `2606:50c0:8002::153` |
-   | `qualbloco.com.br` | AAAA | `2606:50c0:8003::153` |
-   | `www.qualbloco.com.br` | CNAME | `bbcoimbra.github.io` |
-
-   Remove other A, AAAA, or CNAME records for these names, for example a parking page of the registrar.
-
-3. Set the custom domain on the repository:
-
-   ```sh
-   gh api -X PUT "repos/{owner}/{repo}/pages" -f cname=qualbloco.com.br
-   ```
-
-   You can also do this step in Settings > Pages > Custom domain. A workflow deployment does not use a `CNAME` file, so the repository has none.
-
-4. When the DNS check passes, GitHub issues the HTTPS certificate. DNS changes can take up to 24 hours. Then enforce HTTPS:
-
-   ```sh
-   gh api -X PUT "repos/{owner}/{repo}/pages" -F https_enforced=true
-   ```
-
-5. Open <https://qualbloco.com.br/> and <https://www.qualbloco.com.br/>. The `www` address redirects to the apex domain.
-
 ## Rebuild
 
 To rebuild from the PDF in the repository:
