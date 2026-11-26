@@ -1,0 +1,51 @@
+# Deploys the docs/ folder to GitHub Pages.
+# Set Settings > Pages > Source to "GitHub Actions" before the first run.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      # Link previews (WhatsApp, Telegram, social networks) need absolute URLs.
+      - name: Fill the site URL in the link-preview tags
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          sed -i "s|%SITE_URL%|${BASE_URL%/}/|g" docs/index.html
+          if grep -q '%SITE_URL%' docs/index.html; then
+            echo "::error::docs/index.html still has the %SITE_URL% placeholder"
+            exit 1
+          fi
+          grep -o '<meta property="og:\(url\|image\)" content="[^"]*"' docs/index.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

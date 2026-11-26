@@ -1,8 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lista dos __ROWS__ blocos do Carnaval de Rua 2027 de São Paulo, com busca e filtros por subprefeitura e data de desfile.">
+<meta name="theme-color" content="#c62a1f">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Lista de Blocos · Carnaval de Rua 2027 · São Paulo">
+<meta property="og:description" content="__ROWS__ blocos em __SUBS__ subprefeituras, de __FIRST__ a __LAST__. Busque por bloco, rua, subprefeitura ou data.">
+<meta property="og:url" content="%SITE_URL%">
+<meta property="og:image" content="%SITE_URL%og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Topo da página Lista de Blocos, com a faixa vermelha, laranja e amarela e a tabela dos blocos.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c62a1f'/%3E%3Cpath d='M12 46c8-14 16 6 24-8s12-16 18-20' stroke='%23ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='17' r='5' fill='%23fff'/%3E%3Ccircle cx='47' cy='46' r='5' fill='%23ef6c00'/%3E%3Crect x='30' y='11' width='10' height='5' rx='1.5' fill='%23ffd23f' transform='rotate(25 35 13)'/%3E%3C/svg%3E">
 <title>Lista de Blocos 2027 · São Paulo (DO 26/11/2026)</title>
 <style>
 :root {
@@ -88,9 +101,9 @@ kbd {
 
 .wrap { padding: 4px 24px 16px; }
 table { border-collapse: collapse; width: 100%; table-layout: fixed; background: var(--surface); }
-col.c-n { width: 54px; } col.c-sub { width: 128px; } col.c-id { width: 60px; }
-col.c-bloco { width: 18%; } col.c-date { width: 104px; } col.c-per { width: 140px; }
-col.c-time { width: 112px; }
+col.c-n { width: 50px; } col.c-sub { width: 116px; } col.c-id { width: 52px; }
+col.c-bloco { width: 16%; } col.c-date { width: 104px; } col.c-per { width: 136px; }
+col.c-conc { width: 106px; } col.c-time { width: 80px; }
 thead th {
   position: sticky; top: var(--controls-h, 60px); z-index: 2;
   background: var(--head); color: var(--red-dark); border-bottom: 2px solid var(--amber);
@@ -126,10 +139,11 @@ mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1
 footer { padding: 16px 24px 32px; color: var(--muted); font-size: 12.5px; background: var(--head); }
 footer p { margin: 4px 0; max-width: 900px; }
 footer ul { margin: 4px 0; padding-left: 20px; }
+footer a { color: var(--red-dark); font-weight: 700; }
 
 @media (max-width: 1000px) {
   .wrap { overflow-x: auto; }
-  table { min-width: 1300px; }
+  table { min-width: 1120px; }
   thead th { top: 0; }
   .banner, .controls, .wrap, footer { padding-left: 12px; padding-right: 12px; }
 }
@@ -230,11 +244,11 @@ footer ul { margin: 4px 0; padding-left: 20px; }
   <div class="inner">
     <p class="kicker">Carnaval de Rua 2027 · São Paulo</p>
     <h1>Lista de Blocos</h1>
-    <p class="source">Source: <i>Publicação DO 26/11/2026 – Lista de Blocos</i> (PDF, __PAGES__ pages).</p>
+    <p class="source">Fonte: <i>Publicação DO 26/11/2026 – Lista de Blocos</i> (PDF, __PAGES__ páginas).</p>
     <div class="stats">
       <span><b>__ROWS__</b> blocos</span>
       <span><b>__SUBS__</b> subprefeituras</span>
-      <span><b>__DATES__</b> parade dates, __FIRST__ to __LAST__</span>
+      <span><b>__DATES__</b> datas de desfile, de __FIRST__ a __LAST__</span>
     </div>
     <div class="stats legend">
       <span><i class="dot p0"></i>Pré Carnaval <b id="legend-p0"></b></span>
@@ -246,36 +260,37 @@ footer ul { margin: 4px 0; padding-left: 20px; }
 <div class="stripe" aria-hidden="true"></div>
 
 <div class="controls" id="controls">
-  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><input type="search" id="q" placeholder="Search bloco, street, subprefeitura, date, ID…" aria-label="Search all columns" autocomplete="off" spellcheck="false"></label>
-  <select id="f-sub" aria-label="Filter by subprefeitura"><option value="">All subprefeituras</option></select>
-  <select id="f-date" aria-label="Filter by date"><option value="">All dates</option></select>
-  <button type="button" class="reset" id="reset">Reset</button>
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><input type="search" id="q" placeholder="Buscar bloco, rua, subprefeitura, data, ID…" aria-label="Buscar em todas as colunas" autocomplete="off" spellcheck="false"></label>
+  <select id="f-sub" aria-label="Filtrar por subprefeitura"><option value="">Todas as subprefeituras</option></select>
+  <select id="f-date" aria-label="Filtrar por data de desfile"><option value="">Todas as datas</option></select>
+  <button type="button" class="reset" id="reset">Limpar</button>
   <span class="count" id="count" aria-live="polite"></span>
-  <p class="hint">Case and accents do not matter. All words must match. Use quotes for a phrase: <code>"largo do arouche"</code>. <span class="desk">Click a column title to sort. Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to clear.</span></p>
+  <p class="hint">Maiúsculas e acentos não fazem diferença. A busca mostra os blocos que têm todas as palavras. Use aspas para buscar uma frase exata: <code>"largo do arouche"</code>. <span class="desk">Clique no título de uma coluna para ordenar. Tecle <kbd>/</kbd> para buscar e <kbd>Esc</kbd> para limpar.</span></p>
 </div>
 
 <div class="wrap">
   <table>
     <colgroup>
       <col class="c-n"><col class="c-sub"><col class="c-id"><col class="c-bloco"><col class="c-date">
-      <col class="c-per"><col class="c-route"><col class="c-time"><col class="c-time"><col class="c-time">
+      <col class="c-per"><col class="c-route"><col class="c-conc"><col class="c-time"><col class="c-time">
     </colgroup>
     <thead><tr id="head"></tr></thead>
     <tbody id="body"></tbody>
   </table>
-  <div class="empty" id="empty" hidden>No bloco matches the search and the filters.</div>
+  <div class="empty" id="empty" hidden>Nenhum bloco encontrado com essa busca e esses filtros.</div>
 </div>
 
 <div class="stripe" aria-hidden="true"></div>
 <footer>
-  <p>Extracted from the PDF table on 2026-11-26. The table has the same rows and values as the PDF, with these changes for readability:</p>
+  <p>Dados extraídos da tabela do PDF em 26/11/2026. A tabela tem as mesmas linhas e os mesmos valores do PDF, com estas mudanças para facilitar a leitura:</p>
   <ul>
-    <li>Line breaks inside a cell are joined.</li>
-    <li>The column “Data desfile” is split into the date and the “Período”.</li>
-    <li>The period text “Período carnaval” and “Pré carnaval” is written as “Período Carnaval” and “Pré Carnaval” (__RECASED__ rows).</li>
-    <li>The weekday under each date is calculated from the date.</li>
+    <li>As quebras de linha dentro das células foram removidas.</li>
+    <li>A coluna “Data desfile” foi dividida em data e “Período”.</li>
+    <li>Os textos “Período carnaval” e “Pré carnaval” aparecem como “Período Carnaval” e “Pré Carnaval” (__RECASED__ linhas).</li>
+    <li>O dia da semana abaixo de cada data foi calculado a partir da data.</li>
     __CORRECTIONS__
   </ul>
+  <p>Baixar os dados: <a href="data/lista-de-blocos-2027.csv" download>CSV</a> · <a href="data/lista-de-blocos-2027.json" download>JSON</a></p>
 </footer>
 
 <script type="application/json" id="data">__DATA__</script>
@@ -295,7 +310,7 @@ footer ul { margin: 4px 0; padding-left: 20px; }
     { label: "Horário Início Desfile", short: "Início desfile", cls: "time", key: "text" },
     { label: "Horário Término Desfile", short: "Término desfile", cls: "time", key: "text" }
   ];
-  var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var WEEKDAYS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
   var PERIOD_ORDER = { "Pré Carnaval": 0, "Período Carnaval": 1, "Pós Carnaval": 2 };
   var collator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
 
@@ -373,7 +388,8 @@ footer ul { margin: 4px 0; padding-left: 20px; }
     th.scope = "col";
     var b = document.createElement("button");
     b.type = "button";
-    b.textContent = col.label;
+    b.textContent = col.short || col.label;
+    if (col.short) th.title = col.label;
     b.addEventListener("click", function () {
       if (sortCol === i) sortDir = -sortDir; else { sortCol = i; sortDir = 1; }
       render();
@@ -500,7 +516,7 @@ footer ul { margin: 4px 0; padding-left: 20px; }
     var b = document.createElement("b");
     b.textContent = shown.length;
     count.appendChild(b);
-    count.appendChild(document.createTextNode(" of " + rows.length + " blocos"));
+    count.appendChild(document.createTextNode(" de " + rows.length + " blocos"));
     empty.hidden = shown.length > 0;
     saveState();
   }

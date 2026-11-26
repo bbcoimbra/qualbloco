@@ -5,12 +5,15 @@
 """Build a searchable HTML table from the "Lista de Blocos" PDF.
 
 Usage:
-    uv run --no-project --with pdfplumber python -I build.py <pdf> <out_dir>
+    uv run --no-project --with pdfplumber python -I build.py <pdf> docs
 
-The script writes three files to <out_dir>:
-    lista-de-blocos-do-20261126.html   standalone page with a search field
+The script writes three files to <out_dir> (docs/ is the GitHub Pages site):
+    index.html                         standalone page with a search field
     data/lista-de-blocos-2027.csv      the same rows as CSV (UTF-8)
     data/lista-de-blocos-2027.json     the same rows as JSON
+
+The page keeps the %SITE_URL% placeholder in its link-preview tags.
+The Pages workflow replaces it with the site URL at deploy time.
 
 The script stops with an error if the PDF layout is not the expected one.
 """
@@ -143,8 +146,8 @@ def main() -> None:
     for number, col, old, new, _ in CORRECTIONS:
         fixes.setdefault((col, old, new), []).append(number)
     items = "".join(
-        f"<li>Corrected a source error in “{escape(OUT_COLS[col])}”, rows {' and '.join(nums)}: "
-        f"“{escape(old)}” is written as “{escape(new)}”.</li>"
+        f"<li>Erro da fonte corrigido na coluna “{escape(OUT_COLS[col])}”, linhas {' e '.join(nums)}: "
+        f"“{escape(old)}” aparece como “{escape(new)}”.</li>"
         for (col, old, new), nums in fixes.items()
     )
     html = html.replace("__CORRECTIONS__", items)
@@ -152,7 +155,7 @@ def main() -> None:
         html = html.replace(f"__{k.upper()}__", str(v))
     if re.search(r"__[A-Z]+__", html):
         sys.exit("template has an unfilled placeholder")
-    (out_dir / "lista-de-blocos-do-20261126.html").write_text(html, encoding="utf-8")
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
     print(json.dumps(meta, ensure_ascii=False))
 
 
