@@ -20,6 +20,7 @@ The source is the PDF `Publicação DO 26112026 - Lista_de_Blocos.pdf` (31 pages
 - Sort by any column: click the column title. A second click reverses the order.
 - The URL hash keeps the search and the filters, for example `#q=ibirapuera&date=06/02/2027`.
 - On a phone (700 px or less), each row shows as a card.
+- The design uses red, orange and yellow on a light background. Each period has a color: Pré Carnaval = yellow, Período Carnaval = orange, Pós Carnaval = red. The color shows as a bar at the start of each row and as a badge in the "Período" column.
 
 ## Rebuild
 
