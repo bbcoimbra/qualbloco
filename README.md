@@ -38,7 +38,7 @@ The page has optional Google Tag Manager, Google Analytics 4 and Google AdSense 
 
 - `GTM_CONTAINER_ID`: the Google Tag Manager container ID (`GTM-...`). The build adds the official Tag Manager snippet: a script at the top of the head and a `<noscript>` iframe after `<body>`. The site uses `GTM-TR7WG2WC`, which sends data to the GA4 stream `G-NRJYRWE0F5`.
 - `GA_MEASUREMENT_ID`: a GA4 measurement ID (`G-...`), for GA4 without Tag Manager. The build adds the GA4 tag to the page head. Set this or `GTM_CONTAINER_ID`, not both: the build stops, because each visit would count two times.
-- `ADSENSE_CLIENT`: the AdSense publisher ID (`ca-pub-` and 16 digits). The build adds the AdSense script and the `google-adsense-account` meta tag, which AdSense uses to verify the site. It also writes `docs/ads.txt`.
+- `ADSENSE_CLIENT`: the AdSense publisher ID (`ca-pub-` and 16 digits). The build adds the AdSense script and the `google-adsense-account` meta tag, which AdSense uses to verify the site. It also writes `docs/ads.txt`. The site uses `ca-pub-2886980295110566`.
 - `ADSENSE_FOOTER_SLOT`: the ID of a display ad unit. The build adds a small ad slot, with the label "Publicidade", at the top of the footer. If AdSense has no ad to show, the page hides the slot.
 
 If an ID is empty, the build leaves out its code. The build stops if an ID has the wrong format.

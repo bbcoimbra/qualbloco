@@ -47,7 +47,7 @@ GA_MEASUREMENT_ID = ""
 
 # Google AdSense publisher ID: "ca-pub-" and 16 digits.
 # Empty: the page has no AdSense code, and the build writes no ads.txt.
-ADSENSE_CLIENT = ""
+ADSENSE_CLIENT = "ca-pub-2886980295110566"
 
 # AdSense ad unit ID (digits) of the small ad slot in the footer. It needs ADSENSE_CLIENT.
 # Empty: the footer has no ad slot.
