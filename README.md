@@ -14,9 +14,11 @@ The page interface is in pt-BR.
 | `docs/data/lista-de-blocos-2027.json` | The same rows as JSON. The page links to it. |
 | `docs/data/lista-de-blocos-2027.pdf` | An exact copy of the source PDF (SHA-256 `194007d29ca73efbc2f03d12f328d730eecd66d9dc40e8e5456d706de8078ffc`). The page links to it, and the download keeps the original file name. |
 | `docs/og-image.jpg` | The 1200×630 preview image for shared links. |
+| `docs/privacidade.html` | The privacy policy page (pt-BR). The main page footer links to it. |
 | `docs/ads.txt` | Only when `ADSENSE_CLIENT` is set. The AdSense authorized-seller line. |
 | `.github/workflows/pages.yml` | Deploys `docs/` to GitHub Pages. |
 | `template.html` | The page layout, CSS, and script. `build.py` fills it with the data. |
+| `privacy-template.html` | The privacy policy text. `build.py` keeps the sections that match the settings. |
 | `build.py` | Reads the PDF, checks the rows, and writes `docs/index.html` and `docs/data/`. The settings (`SITE_URL`, `PDF_NAME`, and the Google IDs) are at the top. |
 
 ## Page features
@@ -42,7 +44,15 @@ If an ID is empty, the build leaves out its code. The build stops if an ID has t
 
 In GA4, turn off "Page changes based on browser history events": go to the web data stream, then Enhanced measurement > Page views > advanced settings. The page writes the search to the URL hash with `history.replaceState`. If this option is on, GA4 can count each search update as a page view.
 
-AdSense requires a privacy policy that tells visitors that Google and other third parties use cookies to show ads. Add one before you apply for AdSense.
+AdSense requires a privacy policy that tells visitors that Google and other third parties use cookies to show ads. The build writes `docs/privacidade.html` with the sections that match the IDs: with no ID, the policy says that the site has no cookies; with `GA_MEASUREMENT_ID` or `ADSENSE_CLIENT`, it adds the Google Analytics or the AdSense section, with the AdSense disclosures that Google requires.
+
+The privacy settings are also at the top of `build.py`:
+
+- `PRIVACY_UPDATED`: the date at the top of the policy. Change it each time that the policy text changes, also when you set or remove a Google ID.
+- `OPERATOR_NAME`: the person or company that runs the site. If it is empty, the policy gives no name.
+- `CONTACT_URL` and `CONTACT_LABEL`: the contact for visitors (`https://` or `mailto:`). The default is the GitHub issues page of the repository. Issues are public, so an e-mail address is better for privacy requests.
+
+The policy text is a starting point, not legal advice.
 
 ## Deploy to GitHub Pages
 

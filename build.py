@@ -48,6 +48,15 @@ ADSENSE_CLIENT = ""
 # Empty: the footer has no ad slot.
 ADSENSE_FOOTER_SLOT = ""
 
+# Privacy page (privacidade.html). Its sections follow the Google IDs above.
+# Change PRIVACY_UPDATED (dd/mm/yyyy) each time that the policy text changes, also when a Google ID changes.
+PRIVACY_UPDATED = "26/11/2026"
+# The person or company that runs the site, as the policy names it. Empty: the policy gives no name.
+OPERATOR_NAME = ""
+# How visitors contact the person who runs the site: a "https://" or "mailto:" URL, and the text before it.
+CONTACT_URL = "https://github.com/bbcoimbra/qualbloco/issues"
+CONTACT_LABEL = "abra uma issue no repositório do site no GitHub"
+
 HEADER = [
     "nº",
     "Subprefeitura",
@@ -146,6 +155,39 @@ def check_google_ids() -> None:
         sys.exit(f"ADSENSE_FOOTER_SLOT {ADSENSE_FOOTER_SLOT!r} is not an ad unit ID (digits)")
 
 
+def check_privacy_settings() -> None:
+    if not re.fullmatch(r"\d{2}/\d{2}/\d{4}", PRIVACY_UPDATED):
+        sys.exit(f"PRIVACY_UPDATED {PRIVACY_UPDATED!r} is not dd/mm/yyyy")
+    if not re.fullmatch(r"(https://|mailto:)\S+", CONTACT_URL):
+        sys.exit(f"CONTACT_URL {CONTACT_URL!r} must start with https:// or mailto:")
+    if not CONTACT_LABEL.strip():
+        sys.exit("CONTACT_LABEL is empty")
+
+
+def render_privacy(out_dir: Path) -> None:
+    html = (Path(__file__).parent / "privacy-template.html").read_text(encoding="utf-8")
+    html = apply_blocks(html, {
+        "operator": bool(OPERATOR_NAME),
+        "no-third-party": not (GA_MEASUREMENT_ID or ADSENSE_CLIENT),
+        "analytics": bool(GA_MEASUREMENT_ID),
+        "adsense": bool(ADSENSE_CLIENT),
+        "google": bool(GA_MEASUREMENT_ID or ADSENSE_CLIENT),
+    })
+    values = {
+        "__SITE_URL__": SITE_URL,
+        "__UPDATED__": PRIVACY_UPDATED,
+        "__OPERATOR__": escape(OPERATOR_NAME),
+        "__CONTACT_LABEL__": escape(CONTACT_LABEL),
+        "__CONTACT_URL__": escape(CONTACT_URL),
+        "__CONTACT_TEXT__": escape(CONTACT_URL.removeprefix("mailto:")),
+    }
+    for k, v in values.items():
+        html = html.replace(k, v)
+    if re.search(r"__[A-Z][A-Z_]*__", html):
+        sys.exit("privacy template has an unfilled placeholder")
+    (out_dir / "privacidade.html").write_text(html, encoding="utf-8")
+
+
 def apply_blocks(html: str, enabled: dict[str, bool]) -> str:
     """Keep or remove each "<!-- BEGIN name -->" ... "<!-- END name -->" block of the template."""
     for name, on in enabled.items():
@@ -158,6 +200,7 @@ def apply_blocks(html: str, enabled: dict[str, bool]) -> str:
 
 def main() -> None:
     check_google_ids()
+    check_privacy_settings()
     pdf_path, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
     rows, pages, recased = extract(pdf_path)
 
@@ -211,6 +254,7 @@ def main() -> None:
     if re.search(r"__[A-Z][A-Z_]*__", html):
         sys.exit("template has an unfilled placeholder")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
+    render_privacy(out_dir)
 
     # AdSense reads ads.txt at the root of the domain. f08c47fec0942fa0 is the Google certification ID.
     ads_txt = out_dir / "ads.txt"
