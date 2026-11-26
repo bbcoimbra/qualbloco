@@ -36,8 +36,9 @@ SITE_URL = "https://qualbloco.com.br/"
 # The PDF copy in data/ keeps the original file name for the download.
 PDF_NAME = "Publicação DO 26112026 - Lista_de_Blocos.pdf"
 
-# Google Tag Manager container ID, for example "GTM-ABC1234". The container GTM-TR7WG2WC sends
-# data to the GA4 stream G-NRJYRWE0F5. Use GTM_CONTAINER_ID or GA_MEASUREMENT_ID, not both.
+# Google Tag Manager container ID, for example "GTM-ABC1234". The container GTM-TR7WG2WC (version 2)
+# sends data to the GA4 streams G-NRJYRWE0F5 and G-GWYPTDYCTS. Do not add a second container that sends
+# to the same streams: each visit would count two times. Use GTM_CONTAINER_ID or GA_MEASUREMENT_ID, not both.
 # Empty: the page has no Tag Manager code.
 GTM_CONTAINER_ID = "GTM-TR7WG2WC"
 
