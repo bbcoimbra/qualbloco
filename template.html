@@ -18,6 +18,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="__SITE_URL__">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c62a1f'/%3E%3Cpath d='M12 46c8-14 16 6 24-8s12-16 18-20' stroke='%23ffd23f' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='17' r='5' fill='%23fff'/%3E%3Ccircle cx='47' cy='46' r='5' fill='%23ef6c00'/%3E%3Crect x='30' y='11' width='10' height='5' rx='1.5' fill='%23ffd23f' transform='rotate(25 35 13)'/%3E%3C/svg%3E">
+<!-- BEGIN analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=__GA_ID__"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag("js", new Date());
+  gtag("config", "__GA_ID__");
+</script>
+<!-- END analytics -->
+<!-- BEGIN adsense -->
+<meta name="google-adsense-account" content="__ADSENSE_CLIENT__">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=__ADSENSE_CLIENT__" crossorigin="anonymous"></script>
+<!-- END adsense -->
 <title>Lista de Blocos 2027 · São Paulo (DO 26/11/2026)</title>
 <style>
 :root {
@@ -145,6 +158,14 @@ footer { padding: 16px 24px 32px; color: var(--muted); font-size: 12.5px; backgr
 footer p { margin: 4px 0; max-width: 900px; }
 footer ul { margin: 4px 0; padding-left: 20px; }
 footer a { color: var(--red-dark); font-weight: 700; }
+/* Small ad slot. The space is kept before the ad loads, and is hidden when AdSense has no ad. */
+.ad-slot { max-width: 728px; margin: 4px auto 18px; text-align: center; }
+.ad-label {
+  display: block; margin-bottom: 4px; font-size: 10.5px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.ad-slot ins.adsbygoogle { min-height: 90px; background: rgba(255, 255, 255, .55); border-radius: 8px; }
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 
 @media (max-width: 1000px) {
   .wrap { overflow-x: auto; }
@@ -158,6 +179,7 @@ footer a { color: var(--red-dark); font-weight: 700; }
   h1 { font-size: 30px; }
   .confetti { width: 100%; opacity: .35; }
   .search { flex-basis: 100%; }
+  .ad-slot ins.adsbygoogle { min-height: 60px; }
   .badge { white-space: normal; }
   .controls select { flex: 1 1 40%; }
   .wrap { overflow-x: visible; }
@@ -185,7 +207,7 @@ footer a { color: var(--red-dark); font-weight: 700; }
   td.k0 { order: 8; } td.k2 { order: 9; }
 }
 @media print {
-  .confetti, .stripe { display: none; }
+  .confetti, .stripe, .ad-slot { display: none; }
   .banner { color: #000; background: none; padding: 0 0 8px; }
   .kicker, .source { color: #000; }
   .controls { position: static; box-shadow: none; }
@@ -287,6 +309,13 @@ footer a { color: var(--red-dark); font-weight: 700; }
 
 <div class="stripe" aria-hidden="true"></div>
 <footer>
+<!-- BEGIN ad-footer -->
+  <aside class="ad-slot" aria-label="Publicidade">
+    <span class="ad-label">Publicidade</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="__ADSENSE_CLIENT__" data-ad-slot="__ADSENSE_SLOT__" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+<!-- END ad-footer -->
   <p>Dados extraídos da tabela do PDF em 26/11/2026. A tabela tem as mesmas linhas e os mesmos valores do PDF, com estas mudanças para facilitar a leitura:</p>
   <ul>
     <li>As quebras de linha dentro das células foram removidas.</li>

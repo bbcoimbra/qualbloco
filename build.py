@@ -36,6 +36,18 @@ SITE_URL = "https://qualbloco.com.br/"
 # The PDF copy in data/ keeps the original file name for the download.
 PDF_NAME = "Publicação DO 26112026 - Lista_de_Blocos.pdf"
 
+# Google Analytics 4 measurement ID, for example "G-ABC123XYZ9".
+# Empty: the page has no analytics code.
+GA_MEASUREMENT_ID = ""
+
+# Google AdSense publisher ID: "ca-pub-" and 16 digits.
+# Empty: the page has no AdSense code, and the build writes no ads.txt.
+ADSENSE_CLIENT = ""
+
+# AdSense ad unit ID (digits) of the small ad slot in the footer. It needs ADSENSE_CLIENT.
+# Empty: the footer has no ad slot.
+ADSENSE_FOOTER_SLOT = ""
+
 HEADER = [
     "nº",
     "Subprefeitura",
@@ -123,7 +135,29 @@ def extract(pdf_path: Path) -> tuple[list[list[str]], int, int]:
     return rows, pages, recased
 
 
+def check_google_ids() -> None:
+    if GA_MEASUREMENT_ID and not re.fullmatch(r"G-[A-Z0-9]{4,}", GA_MEASUREMENT_ID):
+        sys.exit(f"GA_MEASUREMENT_ID {GA_MEASUREMENT_ID!r} is not a GA4 ID (G-...)")
+    if ADSENSE_CLIENT and not re.fullmatch(r"ca-pub-\d{16}", ADSENSE_CLIENT):
+        sys.exit(f"ADSENSE_CLIENT {ADSENSE_CLIENT!r} is not an AdSense publisher ID (ca-pub- and 16 digits)")
+    if ADSENSE_FOOTER_SLOT and not ADSENSE_CLIENT:
+        sys.exit("ADSENSE_FOOTER_SLOT needs ADSENSE_CLIENT")
+    if ADSENSE_FOOTER_SLOT and not re.fullmatch(r"\d{6,}", ADSENSE_FOOTER_SLOT):
+        sys.exit(f"ADSENSE_FOOTER_SLOT {ADSENSE_FOOTER_SLOT!r} is not an ad unit ID (digits)")
+
+
+def apply_blocks(html: str, enabled: dict[str, bool]) -> str:
+    """Keep or remove each "<!-- BEGIN name -->" ... "<!-- END name -->" block of the template."""
+    for name, on in enabled.items():
+        pattern = re.compile(rf"[ \t]*<!-- BEGIN {name} -->\n(.*?)[ \t]*<!-- END {name} -->\n", re.S)
+        if len(pattern.findall(html)) != 1:
+            sys.exit(f"template: expected one {name} block")
+        html = pattern.sub(lambda m: m.group(1) if on else "", html)
+    return html
+
+
 def main() -> None:
+    check_google_ids()
     pdf_path, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
     rows, pages, recased = extract(pdf_path)
 
@@ -154,6 +188,13 @@ def main() -> None:
     # "<" is escaped so that the JSON cannot close the script element.
     payload = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     html = (Path(__file__).parent / "template.html").read_text(encoding="utf-8")
+    html = apply_blocks(html, {
+        "analytics": bool(GA_MEASUREMENT_ID),
+        "adsense": bool(ADSENSE_CLIENT),
+        "ad-footer": bool(ADSENSE_FOOTER_SLOT),
+    })
+    html = html.replace("__GA_ID__", GA_MEASUREMENT_ID).replace("__ADSENSE_CLIENT__", ADSENSE_CLIENT)
+    html = html.replace("__ADSENSE_SLOT__", ADSENSE_FOOTER_SLOT)
     html = html.replace("__DATA__", payload)
     html = html.replace("__SITE_URL__", SITE_URL).replace("__PDF_NAME__", escape(PDF_NAME))
     fixes = {}
@@ -170,6 +211,13 @@ def main() -> None:
     if re.search(r"__[A-Z][A-Z_]*__", html):
         sys.exit("template has an unfilled placeholder")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
+
+    # AdSense reads ads.txt at the root of the domain. f08c47fec0942fa0 is the Google certification ID.
+    ads_txt = out_dir / "ads.txt"
+    if ADSENSE_CLIENT:
+        ads_txt.write_text(f"google.com, {ADSENSE_CLIENT.removeprefix('ca-')}, DIRECT, f08c47fec0942fa0\n")
+    elif ads_txt.exists():
+        ads_txt.unlink()
     print(json.dumps(meta, ensure_ascii=False))
 
 
